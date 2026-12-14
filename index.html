@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f8f66">
+  <meta name="description" content="T.A.M.R. – 7-дневна обиколка на Родопите: природни феномени, тракийски светилища и средновековни крепости.">
+  <title>T.A.M.R. – Изгуби се в зеленото. Намери се в Родопите.</title>
+  <link rel="icon" href="img/logo.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ ХЕДЪР ============ -->
+<header class="header" id="header">
+  <div class="container header__inner">
+    <a href="#home" class="brand" aria-label="T.A.M.R. – начало">
+      <img src="img/logo.png" alt="Лого T.A.M.R." class="brand__logo">
+      <span class="brand__text">
+        <span class="brand__name">T.A.M.R.</span>
+        <span class="brand__sub">Туристическа агенция</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Основна навигация">
+      <ul class="nav__list">
+        <li><a href="#home" class="nav__link">Начало</a></li>
+        <li><a href="#map" class="nav__link">Маршрут</a></li>
+        <li><a href="#sites" class="nav__link">Обекти</a></li>
+        <li><a href="#program" class="nav__link">Програма</a></li>
+        <li><a href="#budget" class="nav__link">Бюджет</a></li>
+      </ul>
+      <div class="nav__auth" id="authGuest">
+        <button class="btn btn--ghost" data-open="login">Вход</button>
+        <button class="btn btn--primary" data-open="register">Регистрация</button>
+      </div>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="Отвори менюто" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ НАЧАЛО ============ -->
+<section class="hero" id="home">
+  <img class="hero__photo" src="img/places/rhodopes.jpg" alt="Изглед към Източните Родопи">
+  <div class="hero__shade" aria-hidden="true"></div>
+  <p class="hero__credit">Източните Родопи · снимка: Vassia Atanassova · обществено достояние</p>
+
+  <div class="container hero__content">
+    <img src="img/logo.png" alt="" class="hero__logo">
+    <p class="hero__eyebrow">T.A.M.R. представя · 7 дни · Родопите</p>
+    <h1 class="hero__title">Изгуби се в зеленото.<br><span>Намери се в Родопите.</span></h1>
+    <p class="hero__lead">Седемдневно пътешествие през мраморни каньони, тракийски светилища, средновековни крепости и изворите на река Арда, с хотели със спа и много свободно време.</p>
+    <div class="hero__actions">
+      <a href="#map" class="btn btn--primary btn--lg">Виж маршрута</a>
+      <button class="btn btn--light btn--lg" data-open="booking">Запиши се</button>
+    </div>
+    <ul class="stats">
+      <li><strong>7</strong><span>дни</span></li>
+      <li><strong>8</strong><span>обекта</span></li>
+      <li><strong>~1080</strong><span>км</span></li>
+      <li><strong>от 500 €</strong><span>на човек</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ КАРТА ============ -->
+<section class="section" id="map">
+  <div class="container">
+    <header class="section__head reveal">
+      <p class="eyebrow">Маршрутът</p>
+      <h2>Карта на обиколката</h2>
+      <p>Целият маршрут по реалните пътища. Всеки ден е с различен цвят. Увеличете картата и докоснете знак, за да видите снимка и описание. В „Карта шаблон“ същият маршрут е нанесен върху контурна карта с легенда.</p>
+    </header>
+
+    <div class="map-card reveal" id="mapCard">
+      <div class="map-tabs" role="tablist" aria-label="Вид карта">
+        <button type="button" class="map-tab is-active" data-view="real" role="tab" aria-selected="true">Истинска карта</button>
+        <button type="button" class="map-tab" data-view="template" role="tab" aria-selected="false">Карта шаблон</button>
+        <a class="map-osm" href="https://www.openstreetmap.org/#map=9/41.85/24.75" target="_blank" rel="noopener">Отвори в OpenStreetMap →</a>
+      </div>
+      <p class="map-offline" id="mapOffline" hidden>Няма връзка с интернет, затова е показана картата шаблон.</p>
+      <div class="map-layout">
+      <div class="map-main" id="mapMain">
+      <div class="map-view" id="viewReal">
+        <div class="real-map" id="realMap" aria-label="Истинска карта на маршрута"></div>
+      </div>
+      <div class="map-view" id="viewTemplate" hidden>
+      <div class="map-scroll" id="mapScroll">
+        <svg id="routeMap" class="route-map" viewBox="0 0 780 560" role="img" aria-label="Карта на маршрута из Родопите"></svg>
+        <div class="map-tip" id="mapTip" hidden></div>
+        <div class="map-ctrl" role="group" aria-label="Управление на картата">
+          <button type="button" id="zoomIn" aria-label="Увеличи" title="Увеличи">+</button>
+          <button type="button" id="zoomOut" aria-label="Намали" title="Намали">−</button>
+          <button type="button" id="zoomReset" aria-label="Целият маршрут" title="Целият маршрут">⤢</button>
+          <button type="button" id="zoomFull" aria-label="На цял екран" title="На цял екран">⛶</button>
+        </div>
+        <span class="map-zoom-level" id="zoomLevel">100%</span>
+      </div>
+      <p class="map-hint"><span class="hint-desk">Колелце на мишката = увеличение · влачене = местене · двоен клик = приближаване</span><span class="hint-touch">Два пръста = увеличение · един пръст = местене</span></p>
+      </div>
+      </div>
+
+      <div class="legend">
+        <h3 class="legend__title">Легенда</h3>
+        <div class="legend__grid">
+          <div class="legend__group">
+            <h4>Обекти</h4>
+            <ul>
+              <li><svg viewBox="0 0 24 24"><path d="M12 3 L22 20 H2Z" fill="#2f8f66" stroke="#fff" stroke-width="1.5"/></svg>Географски обект</li>
+              <li><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="#8a5a2b" stroke="#fff" stroke-width="1.5"/></svg>Историко-географски обект</li>
+              <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="#fff" stroke="#555" stroke-width="2"/></svg>Обект по желание</li>
+              <li><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4" fill="#1d6fb8"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">H</text></svg>Хотел (нощувка)</li>
+              <li><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#d62828" stroke="#fff" stroke-width="1"/></svg>Начало и край (София)</li>
+              <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#222"/></svg>Град, село</li>
+            </ul>
+          </div>
+          <div class="legend__group legend__group--nature">
+            <h4>Природа и граници</h4>
+            <ul>
+              <li><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" fill="url(#lgHatch)" stroke="#b08a5a"/><defs><pattern id="lgHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#efe2cc"/><line x1="0" y1="0" x2="0" y2="5" stroke="#c9a678" stroke-width="2"/></pattern></defs></svg>Планина</li>
+              <li><svg viewBox="0 0 24 24"><path d="M2 14 C7 6 12 20 22 9" fill="none" stroke="#3b8fd6" stroke-width="2.5"/></svg>Река</li>
+              <li><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5" fill="#9fd0f0" stroke="#3b8fd6"/></svg>Язовир</li>
+              <li><svg viewBox="0 0 24 24"><path d="M2 12 H22" stroke="#7a3e9d" stroke-width="2" stroke-dasharray="6 2 1 2"/></svg>Държавна граница</li>
+            </ul>
+          </div>
+          <div class="legend__group">
+            <h4>Маршрут по дни</h4>
+            <ul class="legend__days" id="legendDays"></ul>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <ol class="map-list" id="mapList"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ОБЕКТИ ============ -->
+<section class="section section--tint" id="sites">
+  <div class="container">
+    <header class="section__head reveal">
+      <p class="eyebrow">Какво ще видите</p>
+      <h2>Обектите по маршрута</h2>
+      <p>Номерата съвпадат с картата и с програмата.</p>
+    </header>
+
+    <div class="filter reveal" role="tablist" aria-label="Филтър на обектите">
+      <button class="chip is-active" data-filter="all" role="tab" aria-selected="true">Всички</button>
+      <button class="chip" data-filter="geo" role="tab" aria-selected="false">Географски</button>
+      <button class="chip" data-filter="hist" role="tab" aria-selected="false">Историко-географски</button>
+    </div>
+
+    <div class="cards">
+      <article class="card reveal" data-type="hist">
+        <div class="card__top card__top--hist"><img src="img/places/tsepina.jpg" alt="Руините на крепостта Цепина" loading="lazy"><span class="card__credit">Снимка: Спасимир · CC BY-SA 3.0</span><span class="card__num">1</span><span class="tag">Историко-географски</span></div>
+        <div class="card__body">
+          <h3>Крепостта Цепина</h3>
+          <p>Руините на средновековната столица на деспот Алексий Слав (XIII в.), кацнали на стръмен хълм с 360-градусова гледка към Родопите и Рила. Местните предания пазят истории за тайни подземни тунели и несметни богатства, скрити в дълбоките крепостни щерни.</p>
+          <ul class="facts">
+            <li><b>Височина:</b> 1136 м н.в.</li>
+            <li><b>Къде:</b> на 6 км от с. Дорково (близо до Велинград)</li>
+            <li><b>Преход:</b> около 20 мин по стръмна пътека с парапети</li>
+            <li><b>Вход:</b> има входна такса</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card reveal" data-type="geo">
+        <div class="card__top card__top--geo"><img src="img/places/ravnogor.jpg" alt="Изглед към с. Равногор" loading="lazy"><span class="card__credit">С. Равногор · снимка: veluly · обществено достояние</span><span class="card__num">2</span><span class="tag">Географски</span></div>
+        <div class="card__body">
+          <h3>Червената скала <small>над с. Равногор</small></h3>
+          <p>Отвесна 100-метрова скала, разкриваща впечатляваща панорама към Родопите и язовир Въча. Според тъжна местна легенда по време на османското робство тук девойки сплели косите си и скочили в пропастта, за да не попаднат в плен.</p>
+          <ul class="facts">
+            <li><b>Височина:</b> 1400 м н.в.</li>
+            <li><b>Къде:</b> на 3–4 км от с. Равногор</li>
+            <li><b>Преход:</b> 45–60 мин по лек черен път, подходящ и за деца</li>
+            <li><b>Съвет:</b> лесно се комбинира с близките Бекови скали</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card reveal" data-type="geo">
+        <div class="card__top card__top--geo"><img src="img/places/trigrad.jpg" alt="Триградското ждрело" loading="lazy"><span class="card__credit">Снимка: Evgeni Dinev · CC BY 2.0</span><span class="card__num">3</span><span class="tag">Географски</span></div>
+        <div class="card__body">
+          <h3>Триградското ждрело</h3>
+          <p>Величествен каньон с отвесни мраморни стени, високи над 300 метра, които почти закриват небето. Според древногръцкия мит именно през разположената тук пещера Дяволското гърло Орфей е слязъл в подземното царство, за да спаси своята любима Евридика.</p>
+          <ul class="facts">
+            <li><b>Къде:</b> 1,5 км северно от с. Триград</li>
+            <li><b>Дължина:</b> 7 км</li>
+            <li><b>Преход:</b> с кола по тесен асфалтов път или пеша</li>
+            <li><b>Съвет:</b> задължително влезте и в пещерата</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card reveal" data-type="geo">
+        <div class="card__top card__top--geo"><img src="img/places/arda.jpg" alt="Село Арда сред смърчовите гори" loading="lazy"><span class="card__credit">С. Арда · снимка: Шунес · CC BY-SA 4.0</span><span class="card__num">4</span><span class="tag">Географски</span></div>
+        <div class="card__body">
+          <h3>Изворите на река Арда <small>край с. Арда</small></h3>
+          <p>Сгушено в най-южната точка на страната, с. Арда е отправна точка към началото на една от най-красивите ни реки. Преданието разказва, че в миналото в района са се криели смели хайдути, а чистите изворни води са давали сила и закрила на местните хора.</p>
+          <ul class="facts">
+            <li><b>Височина:</b> 1455 м н.в.</li>
+            <li><b>Къде:</b> на около 30 км южно от Смолян</li>
+            <li><b>Преход:</b> около 1,5 ч в посока по сенчеста маркирана горска пътека</li>
+            <li><b>Съвет:</b> по пътя има места за отдих</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card reveal" data-type="hist">
+        <div class="card__top card__top--hist"><img src="img/places/tatul.jpg" alt="Скалното светилище Татул" loading="lazy"><span class="card__credit">Снимка: Anton Lefterov · CC BY-SA 3.0</span><span class="card__num">5</span><span class="tag">Историко-географски</span></div>
+        <div class="card__body">
+          <h3>Татул <small>тракийското светилище</small></h3>
+          <p>Внушителна скална пирамида с изсечена в нея гробница-саркофаг и олтар на над 4000 години. Според най-популярната научна и митична хипотеза именно в този скален храм е погребан легендарният тракийски певец Орфей.</p>
+          <ul class="facts">
+            <li><b>Къде:</b> на 15 км източно от Момчилград, до с. Татул</li>
+            <li><b>Преход:</b> 10–15 мин по обезопасени пътеки и стълби</li>
+            <li><b>Вход:</b> има входна такса</li>
+            <li><b>Трудност:</b> лек маршрут</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card reveal" data-type="hist">
+        <div class="card__top card__top--hist"><img src="img/places/perperikon.jpg" alt="Руините на Перперикон" loading="lazy"><span class="card__credit">Снимка: Anton Lefterov · CC BY-SA 4.0</span><span class="card__num">6</span><span class="tag">Историко-географски · допълнителен</span></div>
+        <div class="card__body">
+          <h3>Перперикон</h3>
+          <p>Древен скален град, изсечен в масива на Източните Родопи, съчетаващ тракийско светилище, римски руини и средновековна крепост. Смята се, че тук се е намирало прочутото светилище на бог Дионис, където на Александър Велики е предсказано, че ще завладее света.</p>
+          <ul class="facts">
+            <li><b>Височина:</b> 470 м н.в.</li>
+            <li><b>Къде:</b> на 15 км североизточно от Кърджали</li>
+            <li><b>Преход:</b> 20–30 мин изкачване + около час обиколка</li>
+            <li><b>Вход:</b> има входна такса; носете удобни обувки и вода</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card reveal" data-type="hist">
+        <div class="card__top card__top--hist"><img src="img/places/belintash.jpg" alt="Скалите край Белинташ" loading="lazy"><span class="card__credit">Снимка: Filipov Ivo · CC BY-SA 4.0</span><span class="card__num">7</span><span class="tag">Историко-географски</span></div>
+        <div class="card__body">
+          <h3>Белинташ</h3>
+          <p>Класика в Родопите с мистична атмосфера: древно тракийско светилище с издълбани в скалата улеи за обреди и наблюдение на звездите. Легендите разказват, че тук е скрито съкровището на бащата на Александър Велики, а други вярват, че на платото е акостирал Ноевият ковчег.</p>
+          <ul class="facts">
+            <li><b>Височина:</b> 1225 м н.в.</li>
+            <li><b>Къде:</b> на 30 км от Асеновград (до селата Мостово и Врата)</li>
+            <li><b>Преход:</b> 15–20 мин по горска пътека и метални стълби</li>
+            <li><b>Вход:</b> свободен, но внимавайте по ръбовете</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card reveal" data-type="geo">
+        <div class="card__top card__top--geo"><img src="img/places/bridges.jpg" alt="Голямата арка на Чудните мостове" loading="lazy"><span class="card__credit">Снимка: Vassia Atanassova · обществено достояние</span><span class="card__num">8</span><span class="tag">Географски · допълнителен</span></div>
+        <div class="card__body">
+          <h3>Чудните мостове</h3>
+          <p>Три гигантски естествени мраморни арки, най-голямата от които достига 45 метра височина. Легендата гласи, че мостовете са останки от огромна пещера, срутила се при битката на местните пастири с коварен змей, тормозил стадата им.</p>
+          <ul class="facts">
+            <li><b>Височина:</b> 1450 м н.в.</li>
+            <li><b>Къде:</b> на около 35 км от Чепеларе (отбивката при с. Хвойна)</li>
+            <li><b>Обиколка:</b> около 30 мин, по тесен асфалтов път</li>
+            <li><b>Съвет:</b> носете си връхна дреха</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ НАШЕТО ПЪТЕШЕСТВИЕ (ПРОГРАМА) ============ -->
+<section class="section" id="program">
+  <div class="container">
+    <header class="journey-head reveal">
+      <svg class="journey-head__icon" viewBox="0 0 120 60" aria-hidden="true">
+        <path d="M2 58 L40 14 L52 28 L66 6 L118 58Z" fill="var(--green-800)"/>
+        <path d="M40 14 L33 22 L38 21 L42 25 L46 20Z M66 6 L58 17 L64 15 L68 20 L73 14Z" fill="#fff"/>
+        <path d="M2 58 L28 38 L36 44 L48 34 L74 58Z" fill="var(--green-600)"/>
+      </svg>
+      <div>
+        <h2>Нашето пътешествие</h2>
+        <p>7 дни, изпълнени с приключения, емоции и незабравими спомени!</p>
+      </div>
+    </header>
+
+    <ol class="journey">
+      <li class="trip reveal" style="--c:var(--d1)">
+        <div class="trip__text">
+          <h3 class="trip__pill">Ден 1 – Цепина и Червената скала</h3>
+          <p class="trip__lead">Отпътуване от София към Западните Родопи: средновековна крепост и панорама от 100-метрова скала над язовир Въча.</p>
+          <p class="trip__hotel">Нощувка: Спа хотел „Парадайс“, к.к. Цигов чарк</p>
+          <details class="trip__more">
+            <summary>Подробна програма</summary>
+            <p class="slot"><span class="time">09:00 – 15:30</span><span class="label">Задължителна програма</span>Отпътуване от София и посещение на <b>1. Крепост Цепина</b> край с. Дорково. След обяда преход до <b>2. Червената скала</b> над с. Равногор.</p>
+            <p class="slot"><span class="time">16:00</span><span class="label label--hotel">Настаняване</span>Спа хотел „Парадайс“ (к.к. Цигов чарк) и свободно време.</p>
+            <p class="slot slot--opt"><span class="label label--opt">По желание</span>Спа релакс в хотела или кратка разходка до гр. Батак за разглеждане на Историческия музей и църквата-костница „Св. Неделя“ (или Плиоценския парк в с. Дорково по пътя).</p>
+          </details>
+        </div>
+        <figure class="trip__photo"><img src="img/places/tsepina.jpg" alt="Крепостта Цепина" loading="lazy"><figcaption>Крепост Цепина · Спасимир · CC BY-SA 3.0</figcaption></figure>
+      </li>
+
+      <li class="trip reveal" style="--c:var(--d2)">
+        <div class="trip__text">
+          <h3 class="trip__pill">Ден 2 – Триградското ждрело</h3>
+          <p class="trip__lead">Живописен път покрай язовир Въча до величествения мраморен каньон, където Орфей слязъл в подземното царство.</p>
+          <p class="trip__hotel">Нощувка: Хотел „Триград“ или „Мурсал“</p>
+          <details class="trip__more">
+            <summary>Подробна програма</summary>
+            <p class="slot"><span class="time">09:30 – 13:00</span><span class="label">Задължителна програма</span>Живописно пътуване покрай язовир Въча и преминаване през величественото <b>3. Триградско ждрело</b>.</p>
+            <p class="slot"><span class="time">14:00</span><span class="label label--hotel">Настаняване</span>Хотел „Триград“ или Хотел „Мурсал“ (с. Ягодина) и свободно време.</p>
+            <p class="slot slot--opt"><span class="label label--opt">По желание</span>Посещение на пещерата Дяволското гърло (на самото ждрело), разглеждане на Музея на мечката в Триград или Етнографската музейна сбирка в с. Ягодина.</p>
+          </details>
+        </div>
+        <figure class="trip__photo"><img src="img/places/trigrad.jpg" alt="Триградското ждрело" loading="lazy"><figcaption>Триградско ждрело · Evgeni Dinev · CC BY 2.0</figcaption></figure>
+      </li>
+
+      <li class="trip reveal" style="--c:var(--d3)">
+        <div class="trip__text">
+          <h3 class="trip__pill">Ден 3 – Пампорово</h3>
+          <p class="trip__lead">Ден за отдих и планински въздух: спокоен преход към Пампорово със спирка в архитектурния резерват Широка лъка.</p>
+          <p class="trip__hotel">Нощувка: Хотел „Снежанка“ или „Орловец“, Пампорово</p>
+          <details class="trip__more">
+            <summary>Подробна програма</summary>
+            <p class="slot"><span class="time">10:30 – 14:30</span><span class="label">Основна програма</span>Спокойно придвижване от района на Триград към к.к. Пампорово без натоварени преходи.</p>
+            <p class="slot"><span class="time">14:30</span><span class="label label--hotel">Настаняване</span>Хотел „Снежанка“ или Хотел „Орловец“ (Пампорово) и свободно време.</p>
+            <p class="slot slot--opt"><span class="label label--opt">По желание</span>Спирка по пътя в архитектурния резерват Широка лъка (за разходка и снимки до паметника на Капитан Петко войвода), а следобед басейн и спа зона в хотела.</p>
+          </details>
+        </div>
+        <figure class="trip__photo"><img src="img/places/shiroka-laka.jpg" alt="Центърът на село Широка лъка" loading="lazy"><figcaption>Широка лъка · Anton Lefterov · CC BY-SA 3.0</figcaption></figure>
+      </li>
+
+      <li class="trip reveal" style="--c:var(--d4)">
+        <div class="trip__text">
+          <h3 class="trip__pill">Ден 4 – Изворите на Арда</h3>
+          <p class="trip__lead">Към най-южната точка: пешеходен преход през вековни смърчови гори до началото на реката и родопски обяд.</p>
+          <p class="trip__hotel">Нощувка: Хотел „Снежанка“ или „Орловец“, Пампорово</p>
+          <details class="trip__more">
+            <summary>Подробна програма</summary>
+            <p class="slot"><span class="time">09:00 – 14:00</span><span class="label">Задължителна програма</span>Екскурзия до с. Арда и пешеходен преход през вековните смърчови гори до <b>4. Изворите на река Арда</b>, последван от традиционен родопски обяд.</p>
+            <p class="slot"><span class="time">15:00</span><span class="label label--hotel">Връщане</span>Връщане в Пампорово и свободно време.</p>
+            <p class="slot slot--opt"><span class="label label--opt">По желание</span>На връщане през гр. Смолян можете да разгледате Регионалния исторически музей „Стою Шишков“, Планетариума и Паметника на Орфей и Евридика.</p>
+          </details>
+        </div>
+        <figure class="trip__photo"><img src="img/places/arda.jpg" alt="Село Арда" loading="lazy"><figcaption>С. Арда · Шунес · CC BY-SA 4.0</figcaption></figure>
+      </li>
+
+      <li class="trip reveal" style="--c:var(--d5)">
+        <div class="trip__text">
+          <h3 class="trip__pill">Ден 5 – Татул и Кърджали</h3>
+          <p class="trip__lead">Свещените скали на Източните Родопи: тракийското светилище, в което според легендата е погребан Орфей.</p>
+          <p class="trip__hotel">Нощувка: Хотел „Арпезос“ или Бутик хотел „Бехи“, Кърджали</p>
+          <details class="trip__more">
+            <summary>Подробна програма</summary>
+            <p class="slot"><span class="time">09:00 – 12:30</span><span class="label">Задължителна програма</span>Отпътуване към Източните Родопи и посещение на тракийското светилище <b>5. Татул</b> край Момчилград.</p>
+            <p class="slot"><span class="time">14:00</span><span class="label label--hotel">Настаняване</span>Хотел „Арпезос“ или Бутик Хотел „Бехи“ (гр. Кърджали) и свободно време.</p>
+            <p class="slot slot--opt"><span class="label label--opt">По желание</span>Следобеден поход за желаещите до мистичната Пещера Утробата над яз. Кърджали или разходка из центъра на града до Статуята на Орфей.</p>
+          </details>
+        </div>
+        <figure class="trip__photo"><img src="img/places/tatul.jpg" alt="Скалното светилище Татул" loading="lazy"><figcaption>Татул · Anton Lefterov · CC BY-SA 3.0</figcaption></figure>
+      </li>
+
+      <li class="trip reveal" style="--c:var(--d6)">
+        <div class="trip__text">
+          <h3 class="trip__pill">Ден 6 – Перперикон и Белинташ</h3>
+          <p class="trip__lead">Древният скален град сутринта, а следобед изкачване до мистичното тракийско светилище Белинташ.</p>
+          <p class="trip__hotel">Нощувка: Хотел „Асеновец“, Асеновград</p>
+          <details class="trip__more">
+            <summary>Подробна програма</summary>
+            <p class="slot"><span class="time">09:00 – 16:30</span><span class="label">Задължителна програма</span>Сутрешно разглеждане на древния скален град <b>6. Перперикон</b>, след което отпътуване и изкачване на тракийското светилище <b>7. Белинташ</b>.</p>
+            <p class="slot"><span class="time">17:30</span><span class="label label--hotel">Настаняване</span>Хотел „Асеновец“ (гр. Асеновград) и свободно време.</p>
+            <p class="slot slot--opt"><span class="label label--opt">По желание</span>Сутринта в Кърджали може да се добави посещение на Регионалния исторически музей и манастира „Св. Йоан Предтеча“, а следобед (за най-активните) преход от с. Мостово до Караджов камък.</p>
+          </details>
+        </div>
+        <figure class="trip__photo"><img src="img/places/perperikon.jpg" alt="Перперикон" loading="lazy"><figcaption>Перперикон · Anton Lefterov · CC BY-SA 4.0</figcaption></figure>
+      </li>
+
+      <li class="trip reveal" style="--c:var(--d7)">
+        <div class="trip__text">
+          <h3 class="trip__pill">Ден 7 – Чудните мостове и завръщане</h3>
+          <p class="trip__lead">Разходка под гигантските мраморни арки и пътуване обратно към София през Пловдив, с много спомени.</p>
+          <p class="trip__hotel">Пристигане в София около 18:30</p>
+          <details class="trip__more">
+            <summary>Подробна програма</summary>
+            <p class="slot"><span class="time">10:30 – 14:00</span><span class="label">Задължителна програма</span>Отпътуване към района на Чепеларе и разходка под естествените мраморни арки на <b>8. Чудните мостове</b>.</p>
+            <p class="slot"><span class="time">14:30 – 18:30</span><span class="label label--hotel">Прибиране</span>Отпътуване през Пловдив и прибиране в София.</p>
+            <p class="slot slot--opt"><span class="label label--opt">По желание</span>Сутрешна разходка до Асенова крепост (на излизане от Асеновград) или спирка в Музея на родопския карст в гр. Чепеларе.</p>
+          </details>
+        </div>
+        <figure class="trip__photo"><img src="img/places/bridges.jpg" alt="Чудните мостове" loading="lazy"><figcaption>Чудните мостове · Vassia Atanassova · обществено достояние</figcaption></figure>
+      </li>
+    </ol>
+
+    <h3 class="overview-title reveal">Обобщение по дни</h3>
+    <div class="table-wrap reveal">
+      <table class="overview">
+        <thead>
+          <tr><th>Ден</th><th>Задължителни обекти</th><th>Хотел за нощувка</th><th>Опции по желание</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-label="Ден"><span class="day-dot" style="--c:var(--d1)"></span>Ден 1 · София</td><td data-label="Обекти">1. Крепост Цепина<br>2. Червената скала</td><td data-label="Хотел">Спа хотел „Парадайс“ (к.к. Цигов чарк)</td><td data-label="По желание">Плиоценски парк (Дорково), Исторически музей и църквата-костница (гр. Батак)</td></tr>
+          <tr><td data-label="Ден"><span class="day-dot" style="--c:var(--d2)"></span>Ден 2 · Цигов чарк</td><td data-label="Обекти">3. Триградско ждрело</td><td data-label="Хотел">Хотел „Триград“ или Хотел „Мурсал“</td><td data-label="По желание">Пещера Дяволското гърло, Музей на мечката (Триград), Етнографски музей (Ягодина)</td></tr>
+          <tr><td data-label="Ден"><span class="day-dot" style="--c:var(--d3)"></span>Ден 3 · Триград</td><td data-label="Обекти">Спокоен преход към Пампорово (ден за почивка)</td><td data-label="Хотел">Хотел „Снежанка“ или Хотел „Орловец“ (Пампорово)</td><td data-label="По желание">Архитектурен резерват Широка лъка и паметника на Капитан Петко войвода</td></tr>
+          <tr><td data-label="Ден"><span class="day-dot" style="--c:var(--d4)"></span>Ден 4 · Пампорово</td><td data-label="Обекти">4. Изворите на река Арда</td><td data-label="Хотел">Хотел „Снежанка“ или Хотел „Орловец“ (Пампорово)</td><td data-label="По желание">Музей „Стою Шишков“, Планетариумът и Паметникът на Орфей и Евридика (гр. Смолян)</td></tr>
+          <tr><td data-label="Ден"><span class="day-dot" style="--c:var(--d5)"></span>Ден 5 · Пампорово</td><td data-label="Обекти">5. Татул</td><td data-label="Хотел">Хотел „Арпезос“ или Бутик Хотел „Бехи“ (гр. Кърджали)</td><td data-label="По желание">Пещера Утробата, Статуята на Орфей и разходка край яз. Кърджали</td></tr>
+          <tr><td data-label="Ден"><span class="day-dot" style="--c:var(--d6)"></span>Ден 6 · Кърджали</td><td data-label="Обекти">6. Перперикон<br>7. Белинташ</td><td data-label="Хотел">Хотел „Асеновец“ (гр. Асеновград)</td><td data-label="По желание">Музей и манастир „Св. Йоан Предтеча“ (Кърджали), преход до Караджов камък</td></tr>
+          <tr><td data-label="Ден"><span class="day-dot" style="--c:var(--d7)"></span>Ден 7 · Асеновград</td><td data-label="Обекти">8. Чудните мостове</td><td data-label="Хотел">Връщане в София</td><td data-label="По желание">Асенова крепост (Асеновград), Музей на родопския карст (гр. Чепеларе)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ БЮДЖЕТ ============ -->
+<section class="section section--tint" id="budget">
+  <div class="container">
+    <header class="section__head reveal">
+      <p class="eyebrow">Колко струва</p>
+      <h2>Ориентировъчен бюджет</h2>
+      <p>За 7-дневния престой, на човек.</p>
+    </header>
+
+    <div class="budget">
+      <div class="budget__item reveal">
+        <span class="budget__icon" aria-hidden="true">🛏️</span>
+        <h3>Нощувки</h3>
+        <p class="budget__price">270 – 390 €</p>
+        <p>6 нощувки в двойна стая със закуска и спа/басейн</p>
+      </div>
+      <div class="budget__item reveal">
+        <span class="budget__icon" aria-hidden="true">🎟️</span>
+        <h3>Входни такси</h3>
+        <p class="budget__price">12 – 18 €</p>
+        <p>Цепина, Татул, Перперикон. Останалите 5 задължителни обекта са със свободен достъп. Обектите по желание струват още около 10–15 € общо.</p>
+      </div>
+      <div class="budget__item reveal">
+        <span class="budget__icon" aria-hidden="true">🍲</span>
+        <h3>Храна</h3>
+        <p class="budget__price">170 – 220 €</p>
+        <p>Обеди и вечери в ресторанти и механи</p>
+      </div>
+      <div class="budget__item reveal">
+        <span class="budget__icon" aria-hidden="true">🚗</span>
+        <h3>Транспорт</h3>
+        <p class="budget__price">47 – 60 €</p>
+        <p>Гориво за около 1080 км по пътищата при двама души в автомобил</p>
+      </div>
+    </div>
+
+    <div class="total reveal">
+      <div>
+        <p class="total__label">Общ ориентировъчен бюджет</p>
+        <p class="total__price">500 – 690 € <span>на човек</span></p>
+        <p class="total__note">за пълната 7-дневна програма</p>
+      </div>
+      <button class="btn btn--light btn--lg" data-open="booking">Запиши се за обиколката</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <a href="#home" class="brand brand--footer">
+      <img src="img/logo.png" alt="" class="brand__logo">
+      <span class="brand__text"><span class="brand__name">T.A.M.R.</span><span class="brand__sub">Изгуби се в зеленото. Намери се в Родопите.</span></span>
+    </a>
+    <div class="footer__copy">
+      <p>© 2026 T.A.M.R. Всички права запазени.</p>
+      <p>Снимки: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>. Авторът и лицензът са посочени върху всяка снимка.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Мобилна лента за записване -->
+<div class="mobile-cta" id="mobileCta">
+  <div><strong>7 дни в Родопите</strong><span>от 500 € на човек</span></div>
+  <button class="btn btn--primary" data-open="booking">Запиши се</button>
+</div>
+
+<button class="to-top" id="toTop" aria-label="Към началото">↑</button>
+
+<!-- ============ МОДАЛИ ============ -->
+<div class="modal" id="modal-soon" hidden role="dialog" aria-modal="true" aria-labelledby="soonTitle">
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__box modal__box--soon">
+    <button class="modal__close" data-close aria-label="Затвори">×</button>
+    <img src="img/logo.png" alt="" class="modal__logo">
+    <h2 id="soonTitle">Още не работи</h2>
+    <p class="modal__sub" id="soonText">Скоро ще бъде готово.</p>
+    <button class="btn btn--primary btn--block" data-close>Разбрах</button>
+  </div>
+</div>
+
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/route-data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
