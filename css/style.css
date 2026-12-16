@@ -726,3 +726,39 @@ p { margin: 0 0 1em; }
 }
 
 .map-card.is-real .legend__group--nature { display: none; }
+
+/* ============ ОТЗИВИ ============ */
+.reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+.review {
+  margin: 0; background: #fff; border-radius: 20px; padding: 1.6rem 1.5rem 1.4rem;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; position: relative;
+}
+.review::before {
+  content: "“"; position: absolute; top: .2rem; right: 1.1rem; font: 700 4.5rem/1 var(--serif);
+  color: var(--tint);
+}
+.review__stars { color: #f2b400; letter-spacing: .15em; font-size: 1.1rem; margin-bottom: .7rem; }
+.review blockquote { margin: 0 0 1.3rem; font-style: italic; color: #3a4a42; line-height: 1.6; flex: 1; position: relative; }
+.review figcaption { display: flex; align-items: center; gap: .75rem; }
+.review figcaption b { display: block; color: var(--green-800); }
+.review figcaption small { color: var(--muted); font-size: .82rem; }
+.review__avatar {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: #fff; flex: none;
+  display: grid; place-items: center; font: 700 1.15rem var(--serif);
+}
+
+/* ============ КОНТАКТИ ============ */
+.contacts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.contact {
+  display: flex; align-items: center; gap: 1rem; background: #fff; border-radius: 18px;
+  padding: 1.2rem 1.3rem; box-shadow: var(--shadow); text-decoration: none; color: inherit;
+  transition: transform .2s, box-shadow .2s; min-width: 0;
+}
+a.contact:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.contact__icon { width: 48px; height: 48px; border-radius: 14px; background: var(--tint); display: grid; place-items: center; font-size: 1.4rem; flex: none; }
+.contact small { display: block; color: var(--muted); font-size: .8rem; }
+.contact b { color: var(--green-800); overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .reviews, .contacts { grid-template-columns: 1fr; }
+}
